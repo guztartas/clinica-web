@@ -1,0 +1,251 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  CANCELED
+  NO_SHOW
+  COMPLETED
+}
+
+enum ReminderType {
+  H24
+  H6
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  SKIPPED
+  FAILED
+}
+
+enum FollowUpStatus {
+  OPEN
+  DONE
+}
+
+model Clinic {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  timezone  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users             User[]
+  patients          Patient[]
+  professionals     Professional[]
+  services          Service[]
+  workingHours      WorkingHours[]
+  holidays          Holiday[]
+  appointments      Appointment[]
+  followUps         FollowUp[]
+  reminderLogs      ReminderLog[]
+  reminderSettings  ReminderSettings?
+  patientConsents   PatientConsent[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  clinicId     String
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId])
+}
+
+model Patient {
+  id        String    @id @default(cuid())
+  clinicId  String
+  name      String
+  phone     String
+  email     String?
+  document  String?
+  notes     String?
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  clinic       Clinic         @relation(fields: [clinicId], references: [id])
+  appointments Appointment[]
+  consent      PatientConsent?
+
+  @@index([clinicId])
+  @@unique([clinicId, document])
+}
+
+model Professional {
+  id        String    @id @default(cuid())
+  clinicId  String
+  name      String
+  email     String?
+  phone     String?
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  clinic             Clinic               @relation(fields: [clinicId], references: [id])
+  services           ProfessionalService[]
+  workingHours       WorkingHours[]
+  appointments       Appointment[]
+
+  @@index([clinicId])
+}
+
+model Service {
+  id              String    @id @default(cuid())
+  clinicId        String
+  name            String
+  durationMinutes Int
+  priceCents      Int?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  clinic       Clinic               @relation(fields: [clinicId], references: [id])
+  professionals ProfessionalService[]
+  appointments  Appointment[]
+
+  @@index([clinicId])
+  @@unique([clinicId, name])
+}
+
+model ProfessionalService {
+  professionalId String
+  serviceId      String
+  assignedAt     DateTime @default(now())
+
+  professional Professional @relation(fields: [professionalId], references: [id])
+  service      Service      @relation(fields: [serviceId], references: [id])
+
+  @@id([professionalId, serviceId])
+}
+
+model WorkingHours {
+  id              String   @id @default(cuid())
+  clinicId        String
+  professionalId  String?
+  weekday         Int
+  startTime       String   @db.VarChar(5)
+  endTime         String   @db.VarChar(5)
+
+  clinic       Clinic        @relation(fields: [clinicId], references: [id])
+  professional Professional? @relation(fields: [professionalId], references: [id])
+
+  @@index([clinicId])
+}
+
+model Holiday {
+  id        String   @id @default(cuid())
+  clinicId  String
+  date      DateTime @db.Date
+  name      String?
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId])
+}
+
+model Appointment {
+  id             String            @id @default(cuid())
+  clinicId       String
+  patientId      String
+  professionalId String
+  serviceId      String
+  startAtUtc     DateTime
+  endAtUtc       DateTime
+  status         AppointmentStatus
+  notes          String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  deletedAt      DateTime?
+
+  clinic       Clinic       @relation(fields: [clinicId], references: [id])
+  patient      Patient      @relation(fields: [patientId], references: [id])
+  professional Professional @relation(fields: [professionalId], references: [id])
+  service      Service      @relation(fields: [serviceId], references: [id])
+  followUps    FollowUp[]
+  reminderLogs ReminderLog[]
+
+  @@index([clinicId])
+}
+
+model FollowUp {
+  id            String         @id @default(cuid())
+  clinicId      String
+  appointmentId String
+  dueAtUtc      DateTime
+  status        FollowUpStatus
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id])
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@index([clinicId])
+}
+
+model ReminderLog {
+  id                 String         @id @default(cuid())
+  clinicId           String
+  appointmentId      String
+  type               ReminderType
+  scheduledForUtc    DateTime
+  sentAtUtc          DateTime?
+  status             ReminderStatus
+  providerMessageId  String?
+  error              String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id])
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@index([clinicId])
+}
+
+model ReminderSettings {
+  id              String   @id @default(cuid())
+  clinicId        String   @unique
+  enabledWhatsapp Boolean
+  enabledEmail    Boolean
+  templateH24     String
+  templateH6      String
+  requireOptIn    Boolean
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+}
+
+model PatientConsent {
+  id            String   @id @default(cuid())
+  clinicId      String
+  patientId     String   @unique
+  whatsappOptIn Boolean
+  updatedAt     DateTime @updatedAt
+
+  clinic  Clinic  @relation(fields: [clinicId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([clinicId])
+}

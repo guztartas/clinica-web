@@ -1,0 +1,23 @@
+{
+  "name": "quick-schedule",
+  "private": true,
+  "packageManager": "pnpm@9.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; pnpm --filter @quick-schedule/web dev'",
+    "dev:all": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; docker-compose up -d && pnpm db:migrate && pnpm db:seed && pnpm -r --parallel --filter @quick-schedule/web --filter @quick-schedule/worker dev'",
+    "dev:worker": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; pnpm --filter @quick-schedule/worker dev'",
+    "down": "docker-compose down",
+    "build": "pnpm --filter @quick-schedule/web build && pnpm --filter @quick-schedule/worker build",
+    "lint": "pnpm --filter @quick-schedule/web lint",
+    "provision": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; pnpm --filter @quick-schedule/db tsx prisma/provision.ts'",
+    "db:migrate": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; pnpm --filter @quick-schedule/db prisma migrate dev'",
+    "db:seed": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; pnpm --filter @quick-schedule/db prisma db seed'",
+    "db:deploy": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; pnpm --filter @quick-schedule/db prisma migrate deploy'",
+    "db:generate": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; pnpm --filter @quick-schedule/db prisma generate'",
+    "test:smoke": "sh -c 'set -a; [ -f .env ] && . ./.env; set +a; node scripts/smoke.mjs'"
+  }
+}

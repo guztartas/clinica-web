@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  --background: var(--background-light, 32 28% 97%);
+  --foreground: var(--foreground-light, 224 38% 14%);
+  --card: var(--card-light, 0 0% 100%);
+  --card-foreground: var(--card-foreground-light, 224 38% 14%);
+  --popover: var(--popover-light, 0 0% 100%);
+  --popover-foreground: var(--popover-foreground-light, 224 38% 14%);
+  --primary: var(--primary-light, 204 74% 45%);
+  --primary-foreground: var(--primary-foreground-light, 0 0% 100%);
+  --secondary: var(--secondary-light, 36 52% 93%);
+  --secondary-foreground: var(--secondary-foreground-light, 224 32% 18%);
+  --muted: var(--muted-light, 30 18% 92%);
+  --muted-foreground: var(--muted-foreground-light, 224 14% 40%);
+  --accent: var(--accent-light, 172 42% 42%);
+  --accent-foreground: var(--accent-foreground-light, 0 0% 100%);
+  --destructive: var(--destructive-light, 0 72% 52%);
+  --destructive-foreground: var(--destructive-foreground-light, 0 0% 100%);
+  --border: var(--border-light, 24 18% 85%);
+  --input: var(--input-light, 24 18% 85%);
+  --ring: var(--ring-light, 204 74% 45%);
+  color-scheme: light;
+  --radius: 16px;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+}
+
+html.dark {
+  --background: var(--background-dark, 222 18% 10%);
+  --foreground: var(--foreground-dark, 210 25% 94%);
+  --card: var(--card-dark, 222 18% 10%);
+  --card-foreground: var(--card-foreground-dark, 210 25% 94%);
+  --popover: var(--popover-dark, 222 18% 10%);
+  --popover-foreground: var(--popover-foreground-dark, 210 25% 94%);
+  --primary: var(--primary-dark, 198 85% 52%);
+  --primary-foreground: var(--primary-foreground-dark, 222 18% 10%);
+  --secondary: var(--secondary-dark, 222 14% 18%);
+  --secondary-foreground: var(--secondary-foreground-dark, 210 20% 90%);
+  --muted: var(--muted-dark, 222 12% 18%);
+  --muted-foreground: var(--muted-foreground-dark, 215 12% 62%);
+  --accent: var(--accent-dark, 172 55% 45%);
+  --accent-foreground: var(--accent-foreground-dark, 222 18% 10%);
+  --destructive: var(--destructive-dark, 0 70% 48%);
+  --destructive-foreground: var(--destructive-foreground-dark, 0 0% 100%);
+  --border: var(--border-dark, 222 12% 20%);
+  --input: var(--input-dark, 222 12% 20%);
+  --ring: var(--ring-dark, 198 85% 52%);
+  color-scheme: dark;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 10% -10%, hsla(var(--primary) / 0.22), transparent 45%),
+    radial-gradient(circle at 90% 0%, hsla(var(--accent) / 0.14), transparent 40%),
+    linear-gradient(135deg, hsla(var(--secondary) / 0.35), transparent 40%),
+    linear-gradient(hsla(var(--border) / 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, hsla(var(--border) / 0.2) 1px, transparent 1px),
+    hsl(var(--background));
+  background-size: auto, auto, auto, 32px 32px, 32px 32px, auto;
+  color: hsl(var(--foreground));
+  font-family: var(--font-body);
+}
+
+html.dark body {
+  background:
+    radial-gradient(circle at 10% -10%, hsla(var(--primary) / 0.18), transparent 45%),
+    radial-gradient(circle at 90% 0%, hsla(var(--accent) / 0.12), transparent 40%),
+    linear-gradient(135deg, hsla(var(--secondary) / 0.3), transparent 40%),
+    linear-gradient(hsla(var(--border) / 0.4) 1px, transparent 1px),
+    linear-gradient(90deg, hsla(var(--border) / 0.4) 1px, transparent 1px),
+    hsl(var(--background));
+  background-size: auto, auto, auto, 32px 32px, 32px 32px, auto;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+}
+
+.app-shell {
+  background: linear-gradient(130deg, hsla(var(--primary) / 0.08), transparent 55%),
+    hsl(var(--background));
+}
+
+@keyframes qs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.qs-enter {
+  animation: qs-rise 0.5s ease both;
+}
+
+.qs-panel {
+  border-radius: calc(var(--radius) + 10px);
+  border: 1px solid hsla(var(--border) / 0.7);
+  background: linear-gradient(160deg, hsla(var(--card) / 0.95), hsla(var(--card) / 0.85));
+  box-shadow: 0 18px 45px -32px hsla(var(--foreground) / 0.5);
+  backdrop-filter: blur(12px);
+}
+
+.qs-card {
+  border-radius: calc(var(--radius) + 2px);
+  border: 1px solid hsla(var(--border) / 0.7);
+  background: hsla(var(--card) / 0.92);
+  box-shadow: 0 12px 28px -22px hsla(var(--foreground) / 0.45);
+}
