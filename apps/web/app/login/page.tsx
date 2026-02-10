@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,14 +17,6 @@ const schema = loginSchema;
 type FormValues = z.infer<typeof schema>;
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [from, setFrom] = useState('/dashboard');
-
-  useEffect(() => {
-    const nextFrom = new URLSearchParams(window.location.search).get('from') || '/dashboard';
-    setFrom(nextFrom);
-  }, []);
-
   const {
     register,
     handleSubmit,
@@ -36,10 +26,13 @@ export default function LoginPage() {
   });
 
   const onSubmit = async (values: FormValues) => {
+    const rawFrom = new URLSearchParams(window.location.search).get('from');
+    const callbackUrl = rawFrom && rawFrom.startsWith('/') ? rawFrom : '/dashboard';
     const result = await signIn('credentials', {
       redirect: false,
       email: values.email,
       password: values.password,
+      callbackUrl,
     });
 
     if (result?.error) {
@@ -48,7 +41,8 @@ export default function LoginPage() {
     }
 
     toast.success('Bem-vindo de volta!');
-    router.push(from);
+    const targetUrl = result?.url || callbackUrl;
+    window.location.assign(targetUrl);
   };
 
   return (
