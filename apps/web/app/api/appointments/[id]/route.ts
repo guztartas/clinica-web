@@ -17,7 +17,7 @@ const updateSchema = z.object({
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const clinicId = await requireClinicId();
@@ -28,7 +28,7 @@ export async function PUT(
     }
 
     const appointment = await prisma.appointment.findFirst({
-      where: { id: params.id, clinicId, deletedAt: null },
+      where: { id: (await params).id, clinicId, deletedAt: null },
     });
 
     if (!appointment) {
@@ -115,19 +115,19 @@ export async function PUT(
     }
 
     return ok({});
-  } catch (error) {
+  } catch {
     return fail('Erro ao atualizar agendamento', 500);
   }
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const clinicId = await requireClinicId();
     const result = await prisma.appointment.updateMany({
-      where: { id: params.id, clinicId, deletedAt: null },
+      where: { id: (await params).id, clinicId, deletedAt: null },
       data: { deletedAt: new Date() },
     });
 
@@ -135,10 +135,10 @@ export async function DELETE(
       return fail('Agendamento não encontrado', 404);
     }
 
-    await cancelAppointmentReminders(params.id, 'Deleted');
+    await cancelAppointmentReminders((await params).id, 'Deleted');
 
     return ok({});
-  } catch (error) {
+  } catch {
     return fail('Erro ao remover agendamento', 500);
   }
 }

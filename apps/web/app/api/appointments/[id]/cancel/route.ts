@@ -5,12 +5,12 @@ import { cancelAppointmentReminders } from '@/lib/reminders';
 
 export async function POST(
   request: Request,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const clinicId = await requireClinicId();
     const appointment = await prisma.appointment.findFirst({
-      where: { id: params.id, clinicId, deletedAt: null },
+      where: { id: (await params).id, clinicId, deletedAt: null },
     });
 
     if (!appointment) {
@@ -25,7 +25,7 @@ export async function POST(
     await cancelAppointmentReminders(appointment.id, 'Canceled');
 
     return ok({});
-  } catch (error) {
+  } catch {
     return fail('Erro ao cancelar agendamento', 500);
   }
 }

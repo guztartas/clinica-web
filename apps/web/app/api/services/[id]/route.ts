@@ -6,7 +6,7 @@ import { fail, ok } from '@/lib/api-response';
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const clinicId = await requireClinicId();
@@ -17,7 +17,7 @@ export async function PUT(
     }
 
     const service = await prisma.service.findFirst({
-      where: { id: params.id, clinicId, deletedAt: null },
+      where: { id: (await params).id, clinicId, deletedAt: null },
     });
 
     if (!service) {
@@ -53,19 +53,19 @@ export async function PUT(
     });
 
     return ok({});
-  } catch (error) {
+  } catch {
     return fail('Erro ao atualizar serviço', 500);
   }
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const clinicId = await requireClinicId();
     const result = await prisma.service.updateMany({
-      where: { id: params.id, clinicId, deletedAt: null },
+      where: { id: (await params).id, clinicId, deletedAt: null },
       data: { deletedAt: new Date() },
     });
 
@@ -74,7 +74,7 @@ export async function DELETE(
     }
 
     return ok({});
-  } catch (error) {
+  } catch {
     return fail('Erro ao remover serviço', 500);
   }
 }

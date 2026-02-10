@@ -11,7 +11,7 @@ const MIN_ADMIN_COUNT = 1;
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const session = await requireAdminSession();
@@ -23,7 +23,7 @@ export async function PUT(
     }
 
     const target = await prisma.user.findFirst({
-      where: { id: params.id, clinicId },
+      where: { id: (await params).id, clinicId },
     });
     if (!target) {
       return fail('Usuário não encontrado', 404);
@@ -35,7 +35,7 @@ export async function PUT(
     const existing = await prisma.user.findUnique({
       where: { email },
     });
-    if (existing && existing.id !== params.id) {
+    if (existing && existing.id !== (await params).id) {
       return fail('Email já cadastrado', 409);
     }
 
@@ -64,7 +64,7 @@ export async function PUT(
     }
 
     const user = await prisma.user.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data,
       select: {
         id: true,
@@ -89,17 +89,17 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const session = await requireAdminSession();
     const clinicId = session.user.clinicId;
-    if (session.user.id === params.id) {
+    if (session.user.id === (await params).id) {
       return fail('Você não pode remover sua própria conta', 400);
     }
 
     const target = await prisma.user.findFirst({
-      where: { id: params.id, clinicId },
+      where: { id: (await params).id, clinicId },
     });
     if (!target) {
       return fail('Usuário não encontrado', 404);
@@ -115,7 +115,7 @@ export async function DELETE(
     }
 
     await prisma.user.delete({
-      where: { id: params.id },
+      where: { id: (await params).id },
     });
 
     return ok({});

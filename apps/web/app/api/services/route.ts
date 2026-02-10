@@ -22,7 +22,7 @@ export async function GET() {
     }));
 
     return ok({ services: formatted });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
     });
 
     return ok(service);
-  } catch (error) {
+  } catch {
     return fail('Erro ao criar serviço', 500);
   }
 }

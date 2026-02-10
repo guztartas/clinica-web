@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     }));
 
     return ok({ appointments: formatted });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }

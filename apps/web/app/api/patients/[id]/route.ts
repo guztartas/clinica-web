@@ -7,12 +7,12 @@ import { fail, ok } from '@/lib/api-response';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const clinicId = await requireClinicId();
     const patient = await prisma.patient.findFirst({
-      where: { id: params.id, clinicId, deletedAt: null },
+      where: { id: (await params).id, clinicId, deletedAt: null },
     });
 
     if (!patient) {
@@ -37,14 +37,14 @@ export async function GET(
     }));
 
     return ok({ patient, appointments: history });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const clinicId = await requireClinicId();
@@ -54,18 +54,23 @@ export async function PUT(
       return fail('Dados inválidos', 400, parsed.error.flatten());
     }
 
-    const orConditions = [
-      parsed.data.document ? { document: parsed.data.document } : undefined,
-      parsed.data.phone ? { phone: parsed.data.phone } : undefined,
-      parsed.data.email ? { email: parsed.data.email } : undefined,
-    ].filter(Boolean) as Array<Record<string, string>>;
+    const orConditions: Array<{ document: string } | { phone: string } | { email: string }> = [];
+    if (parsed.data.document) {
+      orConditions.push({ document: parsed.data.document });
+    }
+    if (parsed.data.phone) {
+      orConditions.push({ phone: parsed.data.phone });
+    }
+    if (parsed.data.email) {
+      orConditions.push({ email: parsed.data.email });
+    }
 
     if (orConditions.length) {
       const existing = await prisma.patient.findFirst({
         where: {
           clinicId,
           deletedAt: null,
-          id: { not: params.id },
+          id: { not: (await params).id },
           OR: orConditions,
         },
       });
@@ -75,7 +80,7 @@ export async function PUT(
     }
 
     const result = await prisma.patient.updateMany({
-      where: { id: params.id, clinicId, deletedAt: null },
+      where: { id: (await params).id, clinicId, deletedAt: null },
       data: {
         name: parsed.data.name,
         phone: parsed.data.phone,
@@ -89,21 +94,21 @@ export async function PUT(
       return fail('Paciente não encontrado', 404);
     }
 
-    const patient = await prisma.patient.findUnique({ where: { id: params.id } });
+    const patient = await prisma.patient.findUnique({ where: { id: (await params).id } });
     return ok(patient);
-  } catch (error) {
+  } catch {
     return fail('Erro ao atualizar paciente', 500);
   }
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const clinicId = await requireClinicId();
     const result = await prisma.patient.updateMany({
-      where: { id: params.id, clinicId, deletedAt: null },
+      where: { id: (await params).id, clinicId, deletedAt: null },
       data: { deletedAt: new Date() },
     });
 
@@ -111,7 +116,7 @@ export async function DELETE(
       return fail('Paciente não encontrado', 404);
     }
     return ok({});
-  } catch (error) {
+  } catch {
     return fail('Erro ao remover paciente', 500);
   }
 }

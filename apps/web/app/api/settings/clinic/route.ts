@@ -12,7 +12,7 @@ export async function GET() {
       return fail('Clínica não encontrada', 404);
     }
     return ok({ clinic: { name: clinic.name, timezone: clinic.timezone } });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }

@@ -19,7 +19,7 @@ export async function GET() {
         endTime: hour.endTime,
       })),
     });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }

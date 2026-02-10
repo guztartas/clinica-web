@@ -19,7 +19,7 @@ const completeSchema = z.object({
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const clinicId = await requireClinicId();
@@ -30,7 +30,7 @@ export async function POST(
     }
 
     const appointment = await prisma.appointment.findFirst({
-      where: { id: params.id, clinicId, deletedAt: null },
+      where: { id: (await params).id, clinicId, deletedAt: null },
       include: { clinic: true },
     });
 
@@ -63,7 +63,7 @@ export async function POST(
     }
 
     return ok({});
-  } catch (error) {
+  } catch {
     return fail('Erro ao concluir atendimento', 500);
   }
 }

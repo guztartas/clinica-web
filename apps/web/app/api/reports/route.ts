@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
     );
 
     return ok({ totals });
-  } catch (error) {
+  } catch {
     return fail('Erro ao gerar relatório', 500);
   }
 }

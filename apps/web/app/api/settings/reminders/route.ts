@@ -35,7 +35,7 @@ export async function GET() {
         templateH6: settings.templateH6,
       },
     });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }

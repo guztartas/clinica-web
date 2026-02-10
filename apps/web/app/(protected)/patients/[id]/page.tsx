@@ -11,6 +11,15 @@ export default function PatientDetailPage() {
   const params = useParams<{ id: string }>();
   const patientId = params?.id as string;
 
+  type Patient = {
+    id: string;
+    name: string;
+    phone: string;
+    email?: string | null;
+    document?: string | null;
+    notes?: string | null;
+  };
+
   type AppointmentHistory = {
     id: string;
     startLocal: string;
@@ -19,13 +28,13 @@ export default function PatientDetailPage() {
     status: string;
   };
 
-  const { data } = useQuery({
+  const { data } = useQuery<{ patient: Patient; appointments: AppointmentHistory[] }>({
     queryKey: ['patient', patientId],
-    queryFn: () => apiFetch(`/api/patients/${patientId}`),
+    queryFn: () => apiFetch<{ patient: Patient; appointments: AppointmentHistory[] }>(`/api/patients/${patientId}`),
   });
 
   const patient = data?.patient;
-  const appointments = (data?.appointments ?? []) as AppointmentHistory[];
+  const appointments = data?.appointments ?? [];
 
   if (!patient) {
     return <p className="text-sm text-muted-foreground">Carregando...</p>;

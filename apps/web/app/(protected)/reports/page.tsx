@@ -7,13 +7,22 @@ import { apiFetch } from '@/lib/fetcher';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 
+type ReportsResponse = {
+  totals: {
+    appointments: number;
+    confirmed: number;
+    noShow: number;
+    revenueCents: number;
+  };
+};
+
 export default function ReportsPage() {
   const [from, setFrom] = useState(format(subDays(new Date(), 7), 'yyyy-MM-dd'));
   const [to, setTo] = useState(format(new Date(), 'yyyy-MM-dd'));
 
-  const { data } = useQuery({
+  const { data } = useQuery<ReportsResponse>({
     queryKey: ['reports', from, to],
-    queryFn: () => apiFetch(`/api/reports?from=${from}&to=${to}`),
+    queryFn: () => apiFetch<ReportsResponse>(`/api/reports?from=${from}&to=${to}`),
   });
 
   return (

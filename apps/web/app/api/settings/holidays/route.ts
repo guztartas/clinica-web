@@ -20,7 +20,7 @@ export async function GET() {
         name: holiday.name,
       })),
     });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }

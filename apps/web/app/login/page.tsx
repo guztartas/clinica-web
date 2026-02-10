@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,8 +20,12 @@ type FormValues = z.infer<typeof schema>;
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const from = useMemo(() => searchParams.get('from') || '/dashboard', [searchParams]);
+  const [from, setFrom] = useState('/dashboard');
+
+  useEffect(() => {
+    const nextFrom = new URLSearchParams(window.location.search).get('from') || '/dashboard';
+    setFrom(nextFrom);
+  }, []);
 
   const {
     register,

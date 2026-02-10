@@ -12,7 +12,7 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
     });
     return ok({ patients });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }
@@ -26,11 +26,16 @@ export async function POST(request: NextRequest) {
       return fail('Dados inválidos', 400, parsed.error.flatten());
     }
 
-    const orConditions = [
-      parsed.data.document ? { document: parsed.data.document } : undefined,
-      parsed.data.phone ? { phone: parsed.data.phone } : undefined,
-      parsed.data.email ? { email: parsed.data.email } : undefined,
-    ].filter(Boolean) as Array<Record<string, string>>;
+    const orConditions: Array<{ document: string } | { phone: string } | { email: string }> = [];
+    if (parsed.data.document) {
+      orConditions.push({ document: parsed.data.document });
+    }
+    if (parsed.data.phone) {
+      orConditions.push({ phone: parsed.data.phone });
+    }
+    if (parsed.data.email) {
+      orConditions.push({ email: parsed.data.email });
+    }
 
     if (orConditions.length) {
       const existing = await prisma.patient.findFirst({
@@ -63,7 +68,7 @@ export async function POST(request: NextRequest) {
     });
 
     return ok(patient);
-  } catch (error) {
+  } catch {
     return fail('Erro ao criar paciente', 500);
   }
 }

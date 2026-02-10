@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
     }));
 
     return ok({ appointments: formatted });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }
@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
     await scheduleAppointmentReminders(appointment.id);
 
     return ok(appointment);
-  } catch (error) {
+  } catch {
     return fail('Erro ao criar agendamento', 500);
   }
 }

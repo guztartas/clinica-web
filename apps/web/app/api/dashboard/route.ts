@@ -47,7 +47,7 @@ export async function GET() {
       }));
 
     return ok({ totals, upcoming });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }

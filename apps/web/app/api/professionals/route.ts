@@ -22,7 +22,7 @@ export async function GET() {
     }));
 
     return ok({ professionals: formatted });
-  } catch (error) {
+  } catch {
     return fail('Não autorizado', 401);
   }
 }
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     });
 
     return ok(professional);
-  } catch (error) {
+  } catch {
     return fail('Erro ao criar profissional', 500);
   }
 }
