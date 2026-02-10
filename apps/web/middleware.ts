@@ -14,7 +14,9 @@ export async function middleware(request: NextRequest) {
   }
 
   const authSecret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET;
-  const token = await getToken({ req: request, secret: authSecret });
+  const token =
+    (await getToken({ req: request, secret: authSecret, secureCookie: true })) ||
+    (await getToken({ req: request, secret: authSecret, secureCookie: false }));
   if (!token) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('from', pathname);
