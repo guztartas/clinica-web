@@ -30,6 +30,7 @@ docker-compose up -d
 cp .env.example .env
 ```
 Update `NEXTAUTH_SECRET` with a long random value.
+You can also use `AUTH_SECRET` (fallback alias) if preferred.
 The scripts load environment variables from the root `.env` file.
 Set `PUBLIC_LINK_SECRET` (or reuse the same value as `NEXTAUTH_SECRET`) to secure public management links.
 

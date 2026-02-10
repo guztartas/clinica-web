@@ -6,6 +6,8 @@ import { prisma } from '@quick-schedule/db';
 import type { Role } from '@quick-schedule/shared';
 import { rateLimiter } from './rate-limit';
 
+const authSecret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET;
+
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
@@ -89,7 +91,7 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: '/login',
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: authSecret,
 };
 
 export async function getServerAuthSession() {
